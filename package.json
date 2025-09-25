@@ -1,0 +1,45 @@
+{
+  "name": "domanaro-briefing",
+  "version": "1.0.0",
+  "description": "Sistema de Briefing Inteligente para Domanaro Engenharia",
+  "main": "src/backend/test-server.js",
+  "scripts": {
+    "start": "cd src/backend && node test-server.js",
+    "dev": "cd src/backend && nodemon test-server.js",
+    "install:backend": "cd src/backend && npm install",
+    "pm2:start": "pm2 start ecosystem.config.js --env production",
+    "pm2:stop": "pm2 stop domanaro-briefing",
+    "pm2:restart": "pm2 restart domanaro-briefing",
+    "pm2:logs": "pm2 logs domanaro-briefing",
+    "pm2:status": "pm2 status",
+    "deploy": "./scripts/deploy-producao.sh",
+    "backup": "cp src/backend/briefings.db backup/briefings_$(date +%Y%m%d_%H%M%S).db",
+    "test": "curl http://localhost:3000/api/health"
+  },
+  "keywords": [
+    "briefing",
+    "domanaro",
+    "engenharia",
+    "instalacoes",
+    "api",
+    "nodejs",
+    "express"
+  ],
+  "author": "ARCHINTEL",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AceleraKey/domanaro.git"
+  },
+  "bugs": {
+    "url": "https://github.com/AceleraKey/domanaro/issues"
+  },
+  "homepage": "https://github.com/AceleraKey/domanaro#readme",
+  "engines": {
+    "node": ">=14.0.0",
+    "npm": ">=6.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

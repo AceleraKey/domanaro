@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Briefing Interativo de Projetos de Instalações</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="config.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .section-title {
+            border-left-width: 4px;
+            padding-left: 1rem;
+        }
+        .question-block {
+            transition: background-color 0.3s ease;
+            border: 1px solid #e5e7eb;
+        }
+        .answered {
+            background-color: #e0f2e9 !important;
+            border-left-color: #34d399;
+        }
+        .form-element {
+            border-color: #d1d5db;
+        }
+        .form-element:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+            outline: none;
+        }
+        .hidden {
+           display: none;
+        }
+        .bg-domanaro-blue {
+            background-color: #002060; /* Domanaro Navy Blue */
+        }
+        .text-domanaro-blue {
+            color: #002060;
+        }
+        .unike-link {
+            background: linear-gradient(to right, #b8860b, #daa520, #b8860b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+    </style>
+</head>
+<body class="text-gray-800 pt-24">
+
+    <header class="fixed top-0 left-0 right-0 p-4 z-50 flex justify-center items-center bg-white/80 backdrop-blur-sm shadow-sm">
+        <img src="https://domanaro.archintel.com.br/logo.png" alt="Domanaro Logo" class="h-12">
+    </header>
+
+    <div class="container mx-auto p-4 md:p-8 max-w-4xl">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-900">BRIEFING - PROJETOS DE INSTALAÇÕES</h1>
+            
+            <!-- Identificação do Usuário -->
+            <div class="mt-4 mb-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                <div class="flex flex-col md:flex-row items-center justify-center space-y-2 md:space-y-0 md:space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <label for="user-email" class="text-sm font-medium text-gray-700">Email para sincronização:</label>
+                        <input type="email" id="user-email" placeholder="seu@email.com" 
+                               class="border border-gray-300 rounded px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button id="sync-status-btn" class="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 transition-colors">
+                            <span id="sync-status-text">Conectar</span>
+                        </button>
+                        <div id="sync-indicator" class="w-3 h-3 rounded-full bg-gray-400" title="Status da sincronização"></div>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-600 mt-2">Use o mesmo email em todos os dispositivos para sincronizar seus briefings</p>
+            </div>
+            
+            <div class="mt-4 flex justify-center items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <div class="w-4 h-4 bg-green-500 rounded-full"></div>
+                    <span class="text-sm text-gray-600">Preenchido</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <div class="w-4 h-4 bg-gray-300 rounded-full"></div>
+                    <span class="text-sm text-gray-600">Pendente</span>
+                </div>
+                <div class="text-sm text-gray-500">
+                    Progresso: <span id="progress-text">0%</span>
+                </div>
+            </div>
+            <div class="mt-2 flex flex-col md:flex-row justify-center items-center space-y-2 md:space-y-0 md:space-x-2">
+                <div class="flex items-center space-x-2">
+                    <label for="session-select" class="text-sm text-gray-600">Sessão:</label>
+                    <select id="session-select" class="border border-gray-300 rounded px-2 py-1 text-sm">
+                        <option value="default">Briefing Principal</option>
+                    </select>
+                    <button id="new-session-btn" class="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 transition-colors">
+                        Nova Sessão
+                    </button>
+                </div>
+                <div class="flex space-x-2">
+                    <button id="save-progress-btn" class="bg-green-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-green-700 transition-colors">
+                        Salvar Progresso
+                    </button>
+                    <button id="clear-data-btn" class="bg-red-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-red-700 transition-colors">
+                        Limpar Dados
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="bg-domanaro-blue text-white p-6 rounded-lg mb-8 text-left">
+            <div class="font-bold text-lg uppercase mb-2">DEFINIÇÕES DE PREMISSAS</div>
+            <p class="mb-4 text-sm">- O projeto de instalações da DOMANARO, além de respeitar as normas vigentes de cada disciplina durante a sua elaboração, considera os hábitos e costumes de cada cliente. Isso o torna único e personalizado. </p>
+            
+            <div class="font-bold text-lg uppercase mb-2 mt-4">INFORMAÇÕES IMPORTANTES</div>
+            <p class="mb-2 text-sm">- As posições das tomadas, interruptores, luminárias, ar condicionados e demais eletrodomésticos e eletroeletrônicos são definidas no projeto arquitetônico. Esses projetos devem ser aprovados pelo cliente antes do início dos projetos de instalações da DOMANARO.</p>
+            <p class="mb-2 text-sm">- Os acabamentos de tomadas, interruptores, torneiras, chuveiros, metais etc., não são especificados nos projetos de instalações. Essas especificações deverão ser consultadas aos arquitetos. </p>
+            <p class="text-sm">- A obra só deverá ser iniciada após a conclusão de todos os projetos.</p>
+        </div>
+
+        <form id="briefing-form" class="space-y-8">
+
+            <!-- Dados do Cliente para ART -->
+            <section id="dados-cliente">
+                <h2 class="section-title text-xl font-semibold mb-4 border-blue-500 text-blue-700">Dados do Cliente para ART</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="question-block bg-white p-4 rounded-lg" data-group="cliente">
+                        <label for="nome-completo" class="block text-sm font-medium text-gray-700">Nome completo</label>
+                        <input type="text" id="nome-completo" name="Nome completo" class="mt-1 block w-full rounded-md shadow-sm p-2 form-element">
+                    </div>
+                    <div class="question-block bg-white p-4 rounded-lg" data-group="cliente">
+                        <label for="cpf" class="block text-sm font-medium text-gray-700">CPF</label>
+                        <input type="text" id="cpf" name="CPF" class="mt-1 block w-full rounded-md shadow-sm p-2 form-element">
+                    </div>
+                    <div class="question-block bg-white p-4 rounded-lg md:col-span-2" data-group="cliente">
+                        <label for="endereco-atual" class="block text-sm font-medium text-gray-700">Endereço atual com CEP</label>
+                        <input type="text" id="endereco-atual" name="Endereço atual com CEP" class="mt-1 block w-full rounded-md shadow-sm p-2 form-element">
+                    </div>
+                    <div class="question-block bg-white p-4 rounded-lg md:col-span-2" data-group="cliente">
+                        <label for="endereco-obra" class="block text-sm font-medium text-gray-700">Endereço obra com CEP</label>
+                        <input type="text" id="endereco-obra" name="Endereço obra com CEP" class="mt-1 block w-full rounded-md shadow-sm p-2 form-element">
+                    </div>
+                </div>
+            </section>
+
+            <!-- CONCESSIONÁRIAS -->
+            <section id="concessionarias">
+                <h2 class="section-title text-xl font-semibold mb-4 border-yellow-500 text-yellow-700">Concessionárias</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="question-block bg-white p-4 rounded-lg" title="CAREQUINHA MAIS LINDA DO BRASIL" data-group="concessionarias">
+                        <label class="block text-sm font-medium text-gray-700">Concessionária de energia</label>
+                        <div class="mt-2 space-y-2">
+                            <label class="inline-flex items-center"><input type="radio" name="Concessionária de energia" value="Coelba" class="form-radio"> <span class="ml-2">Coelba</span></label>
+                        </div>
+                    </div>
+                    <div class="question-block bg-white p-4 rounded-lg" data-group="concessionarias">
+                        <label class="block text-sm font-medium text-gray-700">Concessionária de água e esgoto</label>
+                        <div class="mt-2 space-y-2">
+                             <label class="inline-flex items-center"><input type="radio" name="Concessionária de água e esgoto" value="Embasa" class="form-radio"> <span class="ml-2">Embasa</span></label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- HIDRÁULICA -->
+            <section id="hidraulica">
+                <h2 class="section-title text-xl font-semibold mb-4 border-cyan-500 text-cyan-700">Hidráulica</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Questions are generated by JS -->
+                </div>
+            </section>
+
+             <!-- ELÉTRICA -->
+             <section id="eletrica">
+                <h2 class="section-title text-xl font-semibold mb-4 border-red-500 text-red-700">Elétrica</h2>
+                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Questions are generated by JS -->
+                </div>
+            </section>
+
+            <!-- PREMISSAS ESPECÍFICAS -->
+            <section id="premissas-especificas">
+                <h2 class="section-title text-xl font-semibold mb-4 border-purple-500 text-purple-700">Premissas Específicas</h2>
+                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Questions are generated by JS -->
+                </div>
+            </section>
+        </form>
+
+        <!-- RESUMO -->
+        <section id="resumo" class="mt-12 mb-8">
+            <h2 class="section-title text-2xl font-bold mb-6 border-gray-500 text-gray-700 uppercase">Resumo</h2>
+            <div id="summary-content" class="text-sm space-y-4 p-6 bg-white rounded-lg shadow-md">
+                <p class="text-gray-500 text-center">Preencha os campos para ver o resumo aqui.</p>
+            </div>
+            <div class="text-center mt-8">
+                <button id="generate-pdf-btn" class="bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700 transition-colors shadow-md">
+                    GERAR PDF
+                </button>
+            </div>
+        </section>
+
+    </div>
+    
+    <footer class="mt-16 py-8 bg-gray-100 border-t">
+        <div class="container mx-auto px-4 text-center text-gray-600">
+            <div class="flex flex-col md:flex-row justify-center items-center space-y-4 md:space-y-0 md:space-x-6 text-sm">
+                <a href="http://www.domanaro.com" target="_blank" rel="noopener noreferrer" class="flex items-center hover:text-blue-600 transition-colors">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2h10a2 2 0 002-2v-1a2 2 0 012-2h1.945M7.8 11a4.5 4.5 0 004.5 4.5 4.5 4.5 0 004.5-4.5M12 11V3m0 0L9 6m3-3l3 6"></path></svg>
+                    <span>www.domanaro.com</span>
+                </a>
+                <a href="https://www.instagram.com/domanaro" target="_blank" rel="noopener noreferrer" class="flex items-center hover:text-blue-600 transition-colors">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37zm1.5-4.87h.01"></path></svg>
+                    <span>@domanaro</span>
+                </a>
+                <a href="mailto:domanaro@domanaro.com" class="flex items-center hover:text-blue-600 transition-colors">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                    <span>domanaro@domanaro.com</span>
+                </a>
+                 <a href="tel:+5571993008011" class="flex items-center hover:text-blue-600 transition-colors">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                    <span>(71) 99300-8011</span>
+                </a>
+            </div>
+            <div class="mt-4 text-xs text-gray-500 flex justify-center items-center text-center">
+                 <svg class="w-4 h-4 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                 <span>Av. Luís Viana Filho, 13223, Hangar Business Park, torre 4, sala 117, São Cristovão, Salvador - BA</span>
+            </div>
+        </div>
+    </footer>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('briefing-form');
+            const summaryContent = document.getElementById('summary-content');
+            const progressText = document.getElementById('progress-text');
+            const saveProgressBtn = document.getElementById('save-progress-btn');
+            const clearDataBtn = document.getElementById('clear-data-btn');
+            const sessionSelect = document.getElementById('session-select');
+            const newSessionBtn = document.getElementById('new-session-btn');
+            const userEmailInput = document.getElementById('user-email');
+            const syncStatusBtn = document.getElementById('sync-status-btn');
+            const syncStatusText = document.getElementById('sync-status-text');
+            const syncIndicator = document.getElementById('sync-indicator');
+            
+            // Configurações de salvamento
+            const STORAGE_PREFIX = 'briefing_domanaro_';
+            const SESSIONS_KEY = 'briefing_sessions';
+            const AUTO_SAVE_DELAY = 2000; // 2 segundos
+            
+            // Configurações de sincronização (do arquivo config.js)
+            const SYNC_API_URL = window.BRIEFING_CONFIG?.API_URL || 'https://api.jsonbin.io/v3/b';
+            const SYNC_API_KEY = window.BRIEFING_CONFIG?.API_KEY || '$2a$10$8ykOLtUTf1/LIwjeyk5x8eHHkDHMOthzxNDcJoSnPq1z0A.RBTv8y';
+            
+            // Debug: verificar se a configuração foi carregada
+            console.log('Configuração carregada:', window.BRIEFING_CONFIG);
+            console.log('API Key:', SYNC_API_KEY);
+            
+            let autoSaveTimeout;
+            let currentSession = 'default';
+            let userEmail = '';
+            let isOnline = navigator.onLine;
+            let syncEnabled = false;
+
+            // Funções de sincronização na nuvem
+            async function syncToCloud(data) {
+                if (!syncEnabled || !userEmail) return false;
+                
+                try {
+                    setSyncStatus('syncing');
+                    
+                    const syncData = {
+                        email: userEmail,
+                        session: currentSession,
+                        data: data,
+                        timestamp: new Date().toISOString(),
+                        device: navigator.userAgent
+                    };
+                    
+                    // Primeiro tentar atualizar um bin existente
+                    let response = await fetch(`${SYNC_API_URL}/${getBinId()}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Master-Key': SYNC_API_KEY
+                        },
+                        body: JSON.stringify(syncData)
+                    });
+                    
+                    // Se não existir, criar um novo bin
+                    if (!response.ok && response.status === 404) {
+                        response = await fetch(SYNC_API_URL, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-Master-Key': SYNC_API_KEY
+                            },
+                            body: JSON.stringify(syncData)
+                        });
+                    }
+                    
+                    if (response.ok) {
+                        setSyncStatus('synced');
+                        return true;
+                    } else {
+                        const errorText = await response.text();
+                        console.error('Erro na API:', response.status, errorText);
+                        throw new Error(`Falha na sincronização: ${response.status}`);
+                    }
+                } catch (error) {
+                    console.error('Erro na sincronização:', error);
+                    setSyncStatus('error');
+                    return false;
+                }
+            }
+
+            async function syncFromCloud() {
+                if (!syncEnabled || !userEmail) return false;
+                
+                try {
+                    setSyncStatus('syncing');
+                    
+                    const response = await fetch(`${SYNC_API_URL}/${getBinId()}`, {
+                        headers: {
+                            'X-Master-Key': SYNC_API_KEY
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        const cloudData = await response.json();
+                        const record = cloudData.record;
+                        
+                        if (record && record.email === userEmail && record.session === currentSession) {
+                            // Verificar se os dados da nuvem são mais recentes
+                            const localData = getLocalData();
+                            const localTimestamp = localData._lastSaved || '1970-01-01';
+                            const cloudTimestamp = record.timestamp || '1970-01-01';
+                            
+                            if (new Date(cloudTimestamp) > new Date(localTimestamp)) {
+                                // Dados da nuvem são mais recentes, carregar
+                                loadDataToForm(record.data);
+                                setSyncStatus('synced');
+                                showSyncNotification('Dados sincronizados da nuvem!');
+                                return true;
+                            }
+                        }
+                    } else if (response.status === 404) {
+                        // Bin não existe ainda, isso é normal na primeira vez
+                        console.log('Bin não existe ainda, será criado na primeira sincronização');
+                        setSyncStatus('synced');
+                        return false;
+                    } else {
+                        const errorText = await response.text();
+                        console.error('Erro na API:', response.status, errorText);
+                        throw new Error(`Erro ao carregar: ${response.status}`);
+                    }
+                    
+                    setSyncStatus('synced');
+                    return false;
+                } catch (error) {
+                    console.error('Erro ao sincronizar da nuvem:', error);
+                    setSyncStatus('error');
+                    return false;
+                }
+            }
+
+            function getBinId() {
+                // Gerar um ID único baseado no email do usuário
+                return btoa(userEmail).replace(/[^a-zA-Z0-9]/g, '').substring(0, 20);
+            }
+
+            function setSyncStatus(status) {
+                syncIndicator.className = 'w-3 h-3 rounded-full';
+                syncStatusText.textContent = 'Conectar';
+                
+                switch (status) {
+                    case 'syncing':
+                        syncIndicator.className += ' bg-yellow-500 animate-pulse';
+                        syncStatusText.textContent = 'Sincronizando...';
+                        break;
+                    case 'synced':
+                        syncIndicator.className += ' bg-green-500';
+                        syncStatusText.textContent = 'Sincronizado';
+                        break;
+                    case 'error':
+                        syncIndicator.className += ' bg-red-500';
+                        syncStatusText.textContent = 'Erro';
+                        break;
+                    case 'offline':
+                        syncIndicator.className += ' bg-gray-400';
+                        syncStatusText.textContent = 'Offline';
+                        break;
+                    default:
+                        syncIndicator.className += ' bg-gray-400';
+                        syncStatusText.textContent = 'Conectar';
+                }
+            }
+
+            function showSyncNotification(message) {
+                const notification = document.createElement('div');
+                notification.className = 'fixed top-20 right-4 bg-blue-500 text-white px-4 py-2 rounded-lg shadow-lg z-50 transition-all duration-300';
+                notification.textContent = message;
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    setTimeout(() => notification.remove(), 300);
+                }, 3000);
+            }
+
+            // Funções de gerenciamento de dados
+            function saveFormData() {
+                const formData = new FormData(form);
+                const data = {};
+                
+                for (let [name, value] of formData.entries()) {
+                    if (value.trim() !== '') {
+                        data[name] = value;
+                    }
+                }
+                
+                // Adicionar timestamp
+                data._lastSaved = new Date().toISOString();
+                data._sessionName = getCurrentSessionName();
+                
+                const storageKey = STORAGE_PREFIX + currentSession;
+                localStorage.setItem(storageKey, JSON.stringify(data));
+                
+                // Sincronizar com a nuvem
+                if (syncEnabled) {
+                    syncToCloud(data);
+                }
+                
+                // Atualizar lista de sessões
+                updateSessionsList();
+                showSaveNotification();
+            }
+
+            function getLocalData() {
+                const storageKey = STORAGE_PREFIX + currentSession;
+                const savedData = localStorage.getItem(storageKey);
+                return savedData ? JSON.parse(savedData) : {};
+            }
+
+            function loadDataToForm(data) {
+                // Limpar formulário primeiro
+                form.reset();
+                
+                // Preencher formulário
+                for (const [name, value] of Object.entries(data)) {
+                    const element = form.querySelector(`[name="${name}"]`);
+                    if (element) {
+                        if (element.type === 'checkbox' || element.type === 'radio') {
+                            if (element.value === value) {
+                                element.checked = true;
+                            }
+                        } else {
+                            element.value = value;
+                        }
+                    }
+                }
+                
+                // Atualizar indicadores visuais
+                updateSummary();
+                updateProgress();
+            }
+
+            async function loadFormData() {
+                // Primeiro tentar carregar da nuvem se estiver conectado
+                if (syncEnabled && isOnline) {
+                    const cloudLoaded = await syncFromCloud();
+                    if (cloudLoaded) {
+                        return true;
+                    }
+                }
+                
+                // Se não conseguiu carregar da nuvem, carregar local
+                const storageKey = STORAGE_PREFIX + currentSession;
+                const savedData = localStorage.getItem(storageKey);
+                if (!savedData) return false;
+                
+                try {
+                    const data = JSON.parse(savedData);
+                    const lastSaved = data._lastSaved ? new Date(data._lastSaved).toLocaleString('pt-BR') : 'Desconhecido';
+                    
+                    // Remover metadados dos dados
+                    delete data._lastSaved;
+                    delete data._sessionName;
+                    
+                    loadDataToForm(data);
+                    
+                    // Mostrar notificação de carregamento
+                    showLoadNotification(lastSaved);
+                    return true;
+                } catch (error) {
+                    console.error('Erro ao carregar dados salvos:', error);
+                    return false;
+                }
+            }
+
+            function clearFormData() {
+                if (confirm('Tem certeza que deseja limpar todos os dados desta sessão? Esta ação não pode ser desfeita.')) {
+                    const storageKey = STORAGE_PREFIX + currentSession;
+                    localStorage.removeItem(storageKey);
+                    form.reset();
+                    updateSummary();
+                    updateProgress();
+                    updateSessionsList();
+                    showClearNotification();
+                }
+            }
+
+            function showSaveNotification() {
+                const notification = document.createElement('div');
+                notification.className = 'fixed top-20 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg z-50 transition-all duration-300';
+                notification.textContent = 'Progresso salvo automaticamente!';
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    setTimeout(() => notification.remove(), 300);
+                }, 2000);
+            }
+
+            function showLoadNotification(lastSaved) {
+                const notification = document.createElement('div');
+                notification.className = 'fixed top-20 right-4 bg-blue-500 text-white px-4 py-2 rounded-lg shadow-lg z-50 transition-all duration-300';
+                notification.innerHTML = `Dados carregados!<br><small>Salvo em: ${lastSaved}</small>`;
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    setTimeout(() => notification.remove(), 300);
+                }, 3000);
+            }
+
+            function showClearNotification() {
+                const notification = document.createElement('div');
+                notification.className = 'fixed top-20 right-4 bg-red-500 text-white px-4 py-2 rounded-lg shadow-lg z-50 transition-all duration-300';
+                notification.textContent = 'Dados limpos com sucesso!';
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    setTimeout(() => notification.remove(), 300);
+                }, 2000);
+            }
+
+            function updateProgress() {
+                const totalQuestions = document.querySelectorAll('.question-block').length;
+                const answeredQuestions = document.querySelectorAll('.question-block.answered').length;
+                const progress = Math.round((answeredQuestions / totalQuestions) * 100);
+                
+                progressText.textContent = `${progress}%`;
+                
+                // Atualizar cor do indicador de progresso
+                const progressIndicator = progressText.parentElement;
+                if (progress >= 100) {
+                    progressIndicator.className = 'text-sm text-green-600 font-semibold';
+                } else if (progress >= 50) {
+                    progressIndicator.className = 'text-sm text-yellow-600 font-semibold';
+                } else {
+                    progressIndicator.className = 'text-sm text-gray-500';
+                }
+            }
+
+            function getCurrentSessionName() {
+                const option = sessionSelect.options[sessionSelect.selectedIndex];
+                return option ? option.text : 'Briefing Principal';
+            }
+
+            function updateSessionsList() {
+                const sessions = [];
+                
+                // Buscar todas as sessões salvas
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key && key.startsWith(STORAGE_PREFIX)) {
+                        try {
+                            const data = JSON.parse(localStorage.getItem(key));
+                            if (data._sessionName) {
+                                sessions.push({
+                                    id: key.replace(STORAGE_PREFIX, ''),
+                                    name: data._sessionName,
+                                    lastSaved: data._lastSaved
+                                });
+                            }
+                        } catch (error) {
+                            console.error('Erro ao processar sessão:', error);
+                        }
+                    }
+                }
+                
+                // Ordenar por data de salvamento
+                sessions.sort((a, b) => new Date(b.lastSaved) - new Date(a.lastSaved));
+                
+                // Atualizar select
+                const currentValue = sessionSelect.value;
+                sessionSelect.innerHTML = '<option value="default">Briefing Principal</option>';
+                
+                sessions.forEach(session => {
+                    if (session.id !== 'default') {
+                        const option = document.createElement('option');
+                        option.value = session.id;
+                        option.textContent = session.name;
+                        sessionSelect.appendChild(option);
+                    }
+                });
+                
+                // Restaurar seleção atual
+                if (currentValue) {
+                    sessionSelect.value = currentValue;
+                }
+            }
+
+            function createNewSession() {
+                const sessionName = prompt('Digite o nome da nova sessão:');
+                if (!sessionName || sessionName.trim() === '') return;
+                
+                // Salvar dados atuais antes de trocar
+                saveFormData();
+                
+                // Criar nova sessão
+                const newSessionId = 'session_' + Date.now();
+                currentSession = newSessionId;
+                
+                // Limpar formulário para nova sessão
+                form.reset();
+                updateSummary();
+                updateProgress();
+                
+                // Atualizar interface
+                updateSessionsList();
+                sessionSelect.value = newSessionId;
+                
+                showNewSessionNotification(sessionName);
+            }
+
+            function switchSession() {
+                const newSession = sessionSelect.value;
+                if (newSession === currentSession) return;
+                
+                // Salvar dados atuais
+                saveFormData();
+                
+                // Trocar para nova sessão
+                currentSession = newSession;
+                loadFormData();
+                updateSummary();
+                updateProgress();
+            }
+
+            function showNewSessionNotification(sessionName) {
+                const notification = document.createElement('div');
+                notification.className = 'fixed top-20 right-4 bg-blue-500 text-white px-4 py-2 rounded-lg shadow-lg z-50 transition-all duration-300';
+                notification.textContent = `Nova sessão criada: ${sessionName}`;
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    setTimeout(() => notification.remove(), 300);
+                }, 2000);
+            }
+
+            function toggleSync() {
+                if (!userEmailInput.value.trim()) {
+                    alert('Por favor, digite seu email para ativar a sincronização.');
+                    userEmailInput.focus();
+                    return;
+                }
+                
+                // Verificar se a API key está configurada
+                if (SYNC_API_KEY === '$2a$10$YOUR_API_KEY_HERE' || !SYNC_API_KEY) {
+                    alert(`Para usar a sincronização na nuvem, você precisa configurar a API Key.
+
+1. Acesse https://jsonbin.io/ e crie uma conta gratuita
+2. Vá em "API Keys" e crie uma nova chave
+3. Copie a chave e substitua 'YOUR_API_KEY_HERE' no arquivo config.js
+4. Salve o arquivo e recarregue a página
+
+Por enquanto, os dados serão salvos apenas localmente.`);
+                    return;
+                }
+                
+                if (!syncEnabled) {
+                    // Ativar sincronização
+                    userEmail = userEmailInput.value.trim();
+                    syncEnabled = true;
+                    userEmailInput.disabled = true;
+                    
+                    // Salvar email
+                    saveUserEmail();
+                    
+                    // Tentar sincronizar imediatamente
+                    syncFromCloud();
+                    
+                    showSyncNotification('Sincronização ativada!');
+                } else {
+                    // Desativar sincronização
+                    syncEnabled = false;
+                    userEmail = '';
+                    userEmailInput.disabled = false;
+                    setSyncStatus('offline');
+                    showSyncNotification('Sincronização desativada.');
+                }
+            }
+
+            function handleOnlineStatus() {
+                isOnline = navigator.onLine;
+                if (isOnline && syncEnabled) {
+                    setSyncStatus('synced');
+                    // Tentar sincronizar quando voltar online
+                    syncFromCloud();
+                } else if (!isOnline) {
+                    setSyncStatus('offline');
+                }
+            }
+
+            // Carregar email salvo se existir
+            function loadUserEmail() {
+                const savedEmail = localStorage.getItem('briefing_user_email');
+                if (savedEmail) {
+                    userEmailInput.value = savedEmail;
+                    userEmail = savedEmail;
+                    syncEnabled = true;
+                    userEmailInput.disabled = true;
+                    setSyncStatus('synced');
+                }
+            }
+
+            // Salvar email do usuário
+            function saveUserEmail() {
+                if (userEmail) {
+                    localStorage.setItem('briefing_user_email', userEmail);
+                }
+            }
+
+            const sectionTitles = {
+                dadosCliente: "Dados do Cliente para ART",
+                concessionarias: "Concessionárias",
+                hidraulica: "Hidráulica",
+                eletrica: "Elétrica",
+                premissas: "Premissas Específicas"
+            };
+
+            const questions = {
+                hidraulica: {
+                    container: '#hidraulica .grid',
+                    items: [
+                        { q: 'Destino do esgoto', type: 'radio', opts: ['Rede do condomínio', 'Fossa/Sumidouro', 'Rede pública'] },
+                        { q: 'Destino da água pluvial', type: 'radio', opts: ['Rede do condomínio', 'Rua/Sarjeta', 'Reaproveitamento'] },
+                        { q: 'Caixa de passagem ou tubo de inspeção', type: 'text' },
+                        { q: 'Tipo de cobertura', type: 'radio', opts: ['Laje impermeabilizada', 'Telhado colonial', 'Telhado embutido'] },
+                        { q: 'Tubulações da cobertura', type: 'radio', opts: ['Entreforro', 'Aparente'] },
+                        { q: 'Volume dos reservatórios de água embasa', type: 'text', placeholder: 'Ex: Inferior – 3.000L, Superior – 2 x 1.000L' },
+                        { q: 'Volume dos reservatórios de poço/ chuva', type: 'text', placeholder: 'Não se aplica' },
+                        { q: 'Tipo de aquecimento de água', type: 'radio', opts: ['Chuveiro elétrico', 'Aquecedor a gás', 'Aquecedor solar'] },
+                        { q: 'Prever sistema de recirculação de água quente?', type: 'radio', opts: ['Sim', 'Não'] },
+                        { q: 'Pontos de água quente na edificação', type: 'checkbox', opts: ['Chuveiros dos sanitários', 'Lava-roupa', 'Lava-louça', 'Pia da Cozinha', 'Pia da Gourmet'] },
+                        { q: 'Pontos de água não pressurizados', type: 'checkbox', opts: ['Lavabo', 'Área de serviço', 'Torneiras de jardim'] },
+                        { q: 'Tipo de misturador de água dos chuveiros', type: 'radio', opts: ['Monocomando', 'Comando duplo', 'Não se aplica'] },
+                        { q: 'Posição dos registros do chuveiro', type: 'text' },
+                        { q: 'Prever ducha manual no box?', type: 'radio', opts: ['Sim', 'Não'] },
+                        { q: 'Registros de gaveta', type: 'text', placeholder: 'Ex: Cozinha, gourmet, lavabo...' },
+                        { q: 'Torneiras, metais, registros importados', type: 'radio', opts: ['Sim, cliente ciente dos riscos', 'Não'] },
+                        { q: 'Chuveirão', type: 'radio', opts: ['Rede embasa', 'Poço', 'Não se aplica'] },
+                        { q: 'Chuveiro de teto', type: 'radio', opts: ['Sim', 'Não', 'Não se aplica'] },
+                        { q: 'Tipo de evaporadora', type: 'checkbox', opts: ['Embutida no forro (cassete monovia)', 'Tipo parede (split hi-wall)'] },
+                        { q: 'Torneiras de parede', type: 'radio', opts: ['Sim', 'Não', 'Não se aplica'] },
+                        { q: 'Ducha higiênica', type: 'checkbox', opts: ['Todos os sanitários', 'Suíte Master', 'Banheiro Social'] },
+                        { q: 'Filtro de água', type: 'radio', opts: ['Ponto na cozinha', 'Ponto na área de serviço', 'Não'] },
+                        { q: 'Geladeira com ponto de água', type: 'radio', opts: ['Sim, na cozinha', 'Sim, na gourmet', 'Não'] },
+                        { q: 'Vai ter lava-louça?', type: 'radio', opts: ['Sim', 'Não'] },
+                        { q: 'Triturador pia cozinha', type: 'radio', opts: ['Sim, cliente ciente dos riscos', 'Não'] },
+                        { q: 'Prever ponto de água e esgoto para máquina de gelo?', type: 'radio', opts: ['Sim', 'Não'] },
+                        { q: 'Será usado algum vaso com válvula hydra?', type: 'radio', opts: ['Sim', 'Não'] },
+                        { q: 'Ralo na cozinha', type: 'radio', opts: ['Sim', 'Não'] },
+                        { q: 'Ralo na área de serviço', type: 'radio', opts: ['Sim', 'Não'] },
+                        { q: 'Ralo área gourmet', type: 'radio', opts: ['Sim', 'Não'] },
+                        { q: 'Ralos deck piscina', type: 'radio', opts: ['Sim', 'Não'] },
+                        { q: 'Tipo de ralo nos boxes', type: 'radio', opts: ['Linear', 'Convencional (redondo/quadrado)'] },
+                        { q: 'Posição do ralo do box', type: 'text' },
+                        { q: 'Torneiras de jardim', type: 'text', placeholder: 'Ex: 2 na frente, 1 no fundo' },
+                        { q: 'Torneiras nas jardineiras/ varandas no pav. superior', type: 'radio', opts: ['Sim', 'Não'] },
+                        { q: 'Pontos de uso de água da chuva', type: 'text', placeholder: 'Não se aplica' },
+                        { q: 'Pontos de uso água poço artesiano', type: 'text', placeholder: 'Torneiras de jardim' },
+                    ]
+                },
+                eletrica: {
+                    container: '#eletrica .grid',
+                    items: [
+                        { q: 'Posições dos quadros elétricos', type: 'text' },
+                        { q: 'Posições dos quadros VDI ou rack', type: 'radio', opts: ['Quadro VDI', 'Rack'] },
+                        { q: 'Cooktop varanda gourmet', type: 'modeloTensao', placeholder: 'Ex: Fischer 4Q' },
+                        { q: 'Cooktop cozinha', type: 'modeloTensao', placeholder: 'Ex: Brastemp 5Q' },
+                        { q: 'Forno cozinha', type: 'modeloTensao', placeholder: 'Ex: Eletrolux OE8MX' },
+                        { q: 'Micro-ondas cozinha', type: 'modeloTensao', placeholder: 'Ex: LG 30L' },
+                        { q: 'Coifa cozinha', type: 'modeloTensao', placeholder: 'Ex: Tramontina 90cm' },
+                        { q: 'Lava-louça', type: 'modeloTensao', placeholder: 'Ex: Brastemp 14S' },
+                        { q: 'Triturador pia cozinha', type: 'modeloTensao' },
+                        { q: 'Lava-roupa', type: 'modeloTensao', placeholder: 'Ex: Samsung EcoBubble 11kg' },
+                        { q: 'Máquina de gelo', type: 'modeloTensao', placeholder: 'Ex: Benmax 15kg' },
+                        { q: 'Adega', type: 'modeloTensao', placeholder: 'Ex: Eletrolux 12 garrafas' },
+                        { q: 'Modelo e potência da hidromassagem', type: 'text', placeholder: 'Não se aplica' },
+                        { q: 'Tomada 220V de uso geral', type: 'text', placeholder: 'Garagem' },
+                        { q: 'Interfone do condomínio', type: 'text', placeholder: 'Prever na cozinha' },
+                        { q: 'Portões eletrônicos', type: 'text', placeholder: 'Não se aplica' },
+                        { q: 'Prever alimentação para cortinas motorizadas?', type: 'radio', opts: ['Sim, cliente ciente', 'Não'] },
+                        { q: 'Tipo de campainha', type: 'text', placeholder: 'Não se aplica' },
+                        { q: 'Operação bombas piscina', type: 'text' },
+                        { q: 'Sistemas da piscina', type: 'checkbox', opts: ['Hidromassagem', 'Aquecimento', 'Borda infinita', 'Cascata', 'Iluminação'] },
+                        { q: 'Ambientes com condicionadores de ar', type: 'checkbox', opts: ['Todas as suítes', 'Sala', 'Gourmet', 'Closet master', 'Escritório'] },
+                        { q: 'Sistema de climatização', type: 'radio', opts: ['Condensadoras independentes', 'Sistema central VRF/VRV'] },
+                        { q: 'Pontos de telefone', type: 'text', placeholder: 'Não se aplica' },
+                        { q: 'Pontos de rede', type: 'checkbox', opts: ['Todas as televisões', 'Wi-fi no living', 'gourmet', '01 na circulação superior', 'Escritório'] },
+                        { q: 'Prever pontos HDMI na TV', type: 'radio', opts: ['Sim, conforme arquitetura', 'Não'] },
+                        { q: 'Local de TV', type: 'text', placeholder: 'Pontos definidos pela arquitetura' },
+                        { q: 'Carregador para carro elétrico', type: 'radio', opts: ['Sim, modelo genérico 3.300W', 'Sim, modelo específico', 'Não'] },
+                    ]
+                },
+                premissas: {
+                    container: '#premissas-especificas .grid',
+                    items: [
+                        { 
+                            q: 'Iluminação automatizada', 
+                            type: 'radio', 
+                            opts: ['Sim, com empresa a definir', 'Não se aplica'],
+                            info: `Um projeto elétrico com automação pode ser completamente diferente de um projeto elétrico convencional. Isso requer a definição do tipo de automação antes de iniciarmos o projeto. Por isso recomendo a melhor empresa do mundo: <a href="https://www.instagram.com/unikeautomacao" target="_blank" rel="noopener noreferrer" class="font-bold unike-link">UNIKE</a>.`
+                        },
+                        { q: 'Climatização', type: 'radio', opts: ['Potências estimadas, cliente ciente', 'Empresa a definir', 'Não se aplica'] },
+                        { q: 'Sistema de câmeras', type: 'radio', opts: ['Sim, com empresa a definir', 'Não se aplica'] },
+                        { q: 'Som ambiente', type: 'radio', opts: ['Sim, com empresa a definir', 'Não se aplica'] },
+                        { q: 'Energia solar', type: 'radio', opts: ['Prever infraestrutura para micro inversor', 'Sistema completo a definir', 'Não se aplica'] },
+                        { q: 'Aquecimento água casa', type: 'radio', opts: ['Prever infraestrutura genérica', 'Sistema a definir', 'Não se aplica'] },
+                        { q: 'Irrigação automática', type: 'radio', opts: ['Prever ponto para bomba', 'Sistema a definir', 'Não se aplica'] },
+                        { 
+                            q: 'Piscina', 
+                            type: 'radio', 
+                            opts: ['Empresa a definir', 'Já definida'],
+                            conditional: {
+                                value: 'Já definida',
+                                newQuestion: { q: 'Qual?', name: 'Empresa da Piscina (Qual?)' }
+                            }
+                        },
+                        { q: 'Elevador', type: 'radio', opts: ['Empresa a definir', 'Não se aplica'] },
+                    ]
+                }
+            };
+
+            const questionToSectionMap = {};
+            // Manually map static questions
+            document.querySelectorAll('#dados-cliente .question-block input').forEach(el => questionToSectionMap[el.name] = sectionTitles.dadosCliente);
+            document.querySelectorAll('#concessionarias .question-block input').forEach(el => questionToSectionMap[el.name] = sectionTitles.concessionarias);
+            
+            // Dynamically map generated questions
+            for (const key in questions) {
+                const sectionData = questions[key];
+                const sectionName = sectionTitles[key];
+                sectionData.items.forEach(item => {
+                    if (item.type === 'modeloTensao') {
+                        questionToSectionMap[item.q + ' - Modelo'] = sectionName;
+                        questionToSectionMap[item.q + ' - Tensão'] = sectionName;
+                    } else {
+                        questionToSectionMap[item.q] = sectionName;
+                    }
+                    if(item.conditional) {
+                         questionToSectionMap[item.conditional.newQuestion.name] = sectionName;
+                    }
+                });
+            }
+
+
+            function createQuestionHTML(item) {
+                let inputHTML = '';
+                const name = item.q;
+
+                switch (item.type) {
+                    case 'text':
+                        inputHTML = `<input type="text" name="${name}" class="mt-1 block w-full rounded-md shadow-sm p-2 form-element" placeholder="${item.placeholder || ''}">`;
+                        break;
+                    case 'radio':
+                        inputHTML = '<div class="mt-2 space-y-2">';
+                        item.opts.forEach(opt => {
+                            inputHTML += `<label class="flex items-center"><input type="radio" name="${name}" value="${opt}" class="form-radio"> <span class="ml-2">${opt}</span></label>`;
+                        });
+                        inputHTML += '</div>';
+                        break;
+                    case 'checkbox':
+                        inputHTML = '<div class="mt-2 space-y-2">';
+                        item.opts.forEach(opt => {
+                            inputHTML += `<label class="flex items-center"><input type="checkbox" name="${name}" value="${opt}" class="form-checkbox"> <span class="ml-2">${opt}</span></label>`;
+                        });
+                        inputHTML += '</div>';
+                        break;
+                    case 'modeloTensao':
+                        const cleanName = item.q;
+                        inputHTML = `
+                            <div class="mt-2 space-y-3">
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-600 mb-1">Modelo</label>
+                                    <input type="text" name="${cleanName} - Modelo" class="block w-full rounded-md shadow-sm p-2 form-element text-sm" placeholder="${item.placeholder || ''}">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-600 mb-1">Tensão</label>
+                                    <div class="flex items-center space-x-4">
+                                        <label class="flex items-center text-sm"><input type="radio" name="${cleanName} - Tensão" value="127V" class="form-radio"> <span class="ml-2">127V</span></label>
+                                        <label class="flex items-center text-sm"><input type="radio" name="${cleanName} - Tensão" value="220V" class="form-radio"> <span class="ml-2">220V</span></label>
+                                    </div>
+                                </div>
+                            </div>`;
+                        break;
+                }
+                
+                let conditionalHTML = '';
+                if (item.conditional) {
+                    conditionalHTML = `
+                        <div class="conditional-field hidden mt-4" data-condition-value="${item.conditional.value}">
+                            <label class="block text-sm font-medium text-gray-700">${item.conditional.newQuestion.q}</label>
+                            <input type="text" name="${item.conditional.newQuestion.name}" class="mt-1 block w-full rounded-md shadow-sm p-2 form-element">
+                        </div>
+                    `;
+                }
+                
+                let infoIconHTML = '';
+                if (item.info) {
+                    infoIconHTML = `
+                        <div class="absolute top-2 right-2 group cursor-help">
+                            <svg class="w-5 h-5 text-gray-400 group-hover:text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.546-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <div class="absolute bottom-full right-0 mb-2 w-64 bg-gray-800 text-white text-xs rounded-lg p-3 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10 shadow-lg">
+                                ${item.info}
+                            </div>
+                        </div>
+                    `;
+                }
+
+
+                return `
+                    <div class="question-block bg-white p-4 rounded-lg relative" data-question="${name}">
+                        ${infoIconHTML}
+                        <label class="block text-sm font-medium text-gray-700">${name}</label>
+                        ${inputHTML}
+                        ${conditionalHTML}
+                    </div>
+                `;
+            }
+
+            for (const section in questions) {
+                const sectionData = questions[section];
+                const container = document.querySelector(sectionData.container);
+                if (container) {
+                     container.innerHTML = sectionData.items.map(createQuestionHTML).join('');
+                }
+            }
+
+
+            function updateSummary() {
+                const formData = new FormData(form);
+                const categorizedEntries = {};
+                let hasEntries = false;
+
+                for (let [name, value] of formData.entries()) {
+                    if (value.trim() !== '') {
+                        hasEntries = true;
+                        const section = questionToSectionMap[name] || 'Outros';
+                        if (!categorizedEntries[section]) {
+                            categorizedEntries[section] = {};
+                        }
+                        if (!categorizedEntries[section][name]) {
+                            categorizedEntries[section][name] = [];
+                        }
+                        categorizedEntries[section][name].push(value);
+                    }
+                }
+                
+                if (!hasEntries) {
+                    summaryContent.innerHTML = '<p class="text-gray-500 text-center">Preencha os campos para ver o resumo aqui.</p>';
+                    return;
+                }
+
+                let summaryHTML = '';
+                const sectionOrder = Object.values(sectionTitles);
+
+                for (const sectionName of sectionOrder) {
+                    const entries = categorizedEntries[sectionName];
+                    if (entries) {
+                        summaryHTML += `<div class="mb-4"><h4 class="font-semibold text-lg mb-2 text-gray-800">${sectionName}</h4><div class="space-y-1 pl-4 border-l-2 border-gray-200">`;
+                        for (const name in entries) {
+                            summaryHTML += `<p><strong class="font-medium text-gray-900">${name}:</strong> ${entries[name].join(', ')}</p>`;
+                        }
+                        summaryHTML += `</div></div>`;
+                    }
+                }
+                summaryContent.innerHTML = summaryHTML;
+            }
+
+            function handleInputChange(event) {
+                const element = event.target;
+                const block = element.closest('.question-block');
+                if (!block) return;
+                
+                const inputs = Array.from(block.querySelectorAll('input, select, textarea'));
+                let isAnswered = inputs.some(i => (i.type === 'checkbox' || i.type === 'radio') ? i.checked : i.value.trim() !== '');
+
+                if (isAnswered) {
+                    block.classList.add('answered');
+                } else {
+                    block.classList.remove('answered');
+                }
+
+                const conditionalField = block.querySelector('.conditional-field');
+                if (conditionalField && element.type === 'radio') {
+                    const conditionValue = conditionalField.dataset.conditionValue;
+                    if (element.value === conditionValue && element.checked) {
+                        conditionalField.classList.remove('hidden');
+                    } else {
+                        conditionalField.classList.add('hidden');
+                        const conditionalInput = conditionalField.querySelector('input');
+                        if (conditionalInput) conditionalInput.value = ''; 
+                    }
+                }
+
+                updateSummary();
+                updateProgress();
+                
+                // Salvamento automático com debounce
+                clearTimeout(autoSaveTimeout);
+                autoSaveTimeout = setTimeout(() => {
+                    saveFormData();
+                }, AUTO_SAVE_DELAY);
+            }
+            
+            async function generatePDF() {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+                
+                let y = 15;
+                const pageMargin = 15;
+                const pageWidth = doc.internal.pageSize.getWidth();
+                const contentWidth = pageWidth - (pageMargin * 2);
+
+                const sectionColors = {
+                    "Dados do Cliente para ART": "#3b82f6", // blue-500
+                    "Concessionárias": "#f59e0b", // yellow-500
+                    "Hidráulica": "#06b6d4", // cyan-500
+                    "Elétrica": "#ef4444", // red-500
+                    "Premissas Específicas": "#8b5cf6" // purple-500
+                };
+                
+                // Helper function to render PDF content after logo is loaded
+                const renderPdfContent = (logoBase64) => {
+                    if (logoBase64) {
+                        const imgProps = doc.getImageProperties(logoBase64);
+                        const imgWidth = 50;
+                        const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
+                        doc.addImage(logoBase64, 'PNG', (pageWidth - imgWidth) / 2, y);
+                        y += imgHeight + 5;
+                    } else {
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(18);
+                        doc.text("DOMANARO ENGENHARIA", pageWidth / 2, y, { align: 'center' });
+                        y += 8;
+                    }
+                    
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(14);
+                    doc.text("Resumo do Briefing de Instalações", pageWidth / 2, y, { align: 'center' });
+                    y += 15;
+
+                    const formData = new FormData(form);
+                    const categorizedEntries = {};
+                    let hasEntries = false;
+
+                    for (let [name, value] of formData.entries()) {
+                        if (value.trim() !== '') {
+                            hasEntries = true;
+                            const section = questionToSectionMap[name] || 'Outros';
+                            if (!categorizedEntries[section]) categorizedEntries[section] = {};
+                            if (!categorizedEntries[section][name]) categorizedEntries[section][name] = [];
+                            categorizedEntries[section][name].push(value);
+                        }
+                    }
+                    
+                    if (!hasEntries) {
+                        doc.text("Nenhum dado foi preenchido.", pageMargin, y);
+                        doc.save('Briefing-Domanaro-Vazio.pdf');
+                        return;
+                    }
+
+                    const sectionOrder = Object.values(sectionTitles);
+
+                    for (const sectionName of sectionOrder) {
+                        const entries = categorizedEntries[sectionName];
+                        if (entries) {
+                            if (y > 260) { doc.addPage(); y = 20; }
+                            
+                            const color = sectionColors[sectionName] || '#000000';
+                            doc.setTextColor(color);
+                            doc.setDrawColor(color);
+                            
+                            doc.setFontSize(14);
+                            doc.setFont('helvetica', 'bold');
+                            doc.text(sectionName, pageMargin, y);
+                            doc.line(pageMargin, y + 1, pageWidth - pageMargin, y + 1);
+                            y += 10;
+                            
+                            doc.setTextColor('#000000'); // Reset text color
+
+                            for (const name in entries) {
+                                doc.setFontSize(11);
+                                doc.setFont('helvetica', 'bold');
+                                
+                                const questionText = `${name}: `;
+                                const answerText = entries[name].join(', ');
+                                
+                                const questionWidth = doc.getTextWidth(questionText);
+                                const splitAnswer = doc.splitTextToSize(answerText, contentWidth - questionWidth - 5);
+
+                                if (y + (splitAnswer.length * 5) > 280) {
+                                    doc.addPage();
+                                    y = 20;
+                                }
+                                
+                                doc.text(questionText, pageMargin + 5, y);
+                                
+                                doc.setFont('helvetica', 'normal');
+                                doc.text(splitAnswer, pageMargin + 5 + questionWidth, y);
+                                
+                                y += (splitAnswer.length * 5) + 2;
+                            }
+                            y += 5;
+                        }
+                    }
+                    const clientName = document.getElementById('nome-completo').value || 'Cliente';
+                    doc.save(`Briefing-Domanaro-${clientName.replace(/ /g,"_")}.pdf`);
+                };
+
+                // Fetch logo and convert to base64
+                try {
+                    const logoUrl = 'https://domanaro.archintel.com.br/logo.png';
+                    const response = await fetch(logoUrl);
+                    const blob = await response.blob();
+                    const reader = new FileReader();
+                    reader.readAsDataURL(blob);
+                    reader.onloadend = () => {
+                        renderPdfContent(reader.result);
+                    };
+                    reader.onerror = () => {
+                        console.error("Failed to read logo blob.");
+                        renderPdfContent(null); // Render without logo on error
+                    };
+                } catch (error) {
+                    console.error("Could not load logo for PDF:", error);
+                    renderPdfContent(null); // Render without logo on error
+                }
+            }
+
+            // Event listeners
+            form.addEventListener('input', handleInputChange);
+            document.getElementById('generate-pdf-btn').addEventListener('click', generatePDF);
+            saveProgressBtn.addEventListener('click', saveFormData);
+            clearDataBtn.addEventListener('click', clearFormData);
+            newSessionBtn.addEventListener('click', createNewSession);
+            sessionSelect.addEventListener('change', switchSession);
+            syncStatusBtn.addEventListener('click', toggleSync);
+            
+            // Event listeners para status online/offline
+            window.addEventListener('online', handleOnlineStatus);
+            window.addEventListener('offline', handleOnlineStatus);
+            
+            // Inicialização
+            loadUserEmail();
+            updateSessionsList();
+            loadFormData();
+            updateSummary();
+            updateProgress();
+            handleOnlineStatus();
+        });
+    </script>
+</body>
+</html>
+
