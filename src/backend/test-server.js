@@ -161,22 +161,27 @@ app.get('/api/briefings', (req, res) => {
     });
 });
 
-// Start server
-app.listen(PORT, () => {
-    console.log(`🚀 Servidor rodando na porta ${PORT}`);
-    console.log(`📊 API disponível em http://localhost:${PORT}/api`);
-    console.log(`💾 Banco de dados: ${dbPath}`);
-});
+// Export app for Vercel
+module.exports = app;
 
-// Graceful shutdown
-process.on('SIGINT', () => {
-    console.log('\n🛑 Encerrando servidor...');
-    db.close((err) => {
-        if (err) {
-            console.error('Erro ao fechar banco de dados:', err);
-        } else {
-            console.log('✅ Banco de dados fechado com sucesso');
-        }
-        process.exit(0);
+// Start server only if not in Vercel environment
+if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {
+    app.listen(PORT, () => {
+        console.log(`🚀 Servidor rodando na porta ${PORT}`);
+        console.log(`📊 API disponível em http://localhost:${PORT}/api`);
+        console.log(`💾 Banco de dados: ${dbPath}`);
     });
-});
+
+    // Graceful shutdown
+    process.on('SIGINT', () => {
+        console.log('\n🛑 Encerrando servidor...');
+        db.close((err) => {
+            if (err) {
+                console.error('Erro ao fechar banco de dados:', err);
+            } else {
+                console.log('✅ Banco de dados fechado com sucesso');
+            }
+            process.exit(0);
+        });
+    });
+}

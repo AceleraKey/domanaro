@@ -6,7 +6,7 @@
       "use": "@vercel/node"
     },
     {
-      "src": "src/frontend/BRIEFING - Domanaro/domanaronew.html",
+      "src": "src/frontend/BRIEFING - Domanaro/*",
       "use": "@vercel/static"
     }
   ],
@@ -14,6 +14,10 @@
     {
       "src": "/api/(.*)",
       "dest": "src/backend/test-server.js"
+    },
+    {
+      "src": "/",
+      "dest": "src/frontend/BRIEFING - Domanaro/domanaronew.html"
     },
     {
       "src": "/(.*)",
