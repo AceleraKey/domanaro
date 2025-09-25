@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "src/backend/test-server.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "src/frontend/BRIEFING - Domanaro/domanaronew.html",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "src/backend/test-server.js"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "src/frontend/BRIEFING - Domanaro/$1"
+    }
+  ],
+  "env": {
+    "NODE_ENV": "production"
+  }
+}
